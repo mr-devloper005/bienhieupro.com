@@ -8,7 +8,6 @@ import {
   MessageSquare,
   Search,
   Share2,
-  Star,
   ThumbsUp,
   TrendingUp,
   Globe,
@@ -44,20 +43,6 @@ function getExcerpt(post?: SitePost | null, limit = 130) {
 function categoryOf(post?: SitePost | null) {
   const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
   return (typeof content.category === 'string' && content.category) || post?.tags?.[0] || ''
-}
-
-function hashStr(value: string) {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-
-function ratingOf(post: SitePost) {
-  const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
-  const real = Number(content.rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  const h = hashStr(post.slug || post.id || post.title || 'x')
-  return Math.round((3.7 + (h % 13) / 10) * 10) / 10
 }
 
 function dedupePosts(posts: SitePost[]) {
@@ -299,8 +284,6 @@ function LatestPostCard({ post, href }: { post: SitePost; href: string }) {
   const image = getEditablePostImage(post)
   const category = categoryOf(post)
   const excerpt = getExcerpt(post, 110)
-  const rating = ratingOf(post)
-  const filledStars = Math.round(rating)
 
   return (
     <article className="group w-[280px] shrink-0 snap-start overflow-hidden rounded-xl border border-[var(--editable-border)] bg-white transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(0,0,0,0.1)]">
@@ -317,12 +300,6 @@ function LatestPostCard({ post, href }: { post: SitePost; href: string }) {
           </h3>
         </Link>
         <div className="mt-1.5 flex items-center gap-1.5">
-          <span className="inline-flex items-center gap-0.5">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <Star key={i} className={`h-3 w-3 ${i < filledStars ? 'fill-[#f59e0b] text-[#f59e0b]' : 'fill-[#e5e7eb] text-[#e5e7eb]'}`} />
-            ))}
-          </span>
-          <span className="text-[11px] font-semibold text-[var(--slot4-muted-text)]">{rating.toFixed(1)}</span>
         </div>
         <p className="mt-2 line-clamp-2 text-[12px] leading-5 text-[var(--slot4-muted-text)]">{excerpt}</p>
         <Link href={href} className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[var(--slot4-accent)] hover:underline">
